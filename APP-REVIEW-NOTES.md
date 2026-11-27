@@ -140,9 +140,13 @@ than being a one-time fix.
 - [ ] While signed in as the demo admin, clear the `/accept-terms` screen if it appears, so the
       reviewer lands on the dashboard. It reappears after every `TERMS_VERSION` bump
 - [ ] Confirm `PrivacyInfo.xcprivacy` is in Build Phases → Copy Bundle Resources
-- [ ] Confirm the bundle identifier `com.aquarunner247.pro` is still free on BOTH stores.
-      App Store Connect rejects a collision when you register it, which is the real test; Play
-      is the same. It is permanent on both once either has seen it
+- [ ] Bundle identifiers differ by store, deliberately: **`com.aquarunner247.pro.ios`** on the
+      App Store, `com.aquarunner247.pro` on Play. On 2026-11-27 `com.aquarunner247.pro` turned
+      out to be registered to the free personal team (`GW2QBR9HL2`) of the same Apple ID that
+      administers the LLC team, most likely by automatic signing with that team selected. A
+      release was requested from Apple Developer Support, but the listing could not wait for it.
+      Each ID is permanent on its store once seen, so neither changes now. Keep the Xcode
+      target's Team on AquaRunner247 LLC so the personal team never claims another one
 - [ ] App Store Connect privacy answers match `ios/App/App/PrivacyInfo.xcprivacy` — all linked,
       none used for tracking. **The 2026-11-11 gap is closed, rechecked 2026-11-26:** the Google
       Analytics 4 tag it referred to is no longer loaded anywhere (nothing in `app/` or `lib/`

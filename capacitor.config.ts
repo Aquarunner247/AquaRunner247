@@ -12,6 +12,11 @@ import type { CapacitorConfig } from "@capacitor/cli";
  * Play package names are as immovable as Apple's. Changing it after submission means a new
  * listing and losing reviews, ratings and installs.
  *
+ * iOS does NOT use this id: the App Store listing is `com.aquarunner247.pro.ios` (see
+ * APP-REVIEW-NOTES.md), set as PRODUCT_BUNDLE_IDENTIFIER in the Xcode project. `cap sync`
+ * never rewrites that, so the split survives syncs; lib/__tests__/native-shell-config.test.ts
+ * pins both.
+ *
  * `.pro` rather than the earlier placeholder `.app` deliberately: app/cpo is a second product
  * (AquaRunner Compliance, its own plan tier) that could plausibly want its own mobile app one
  * day, and `.app` would have burned the generic slot on the first one. This leaves

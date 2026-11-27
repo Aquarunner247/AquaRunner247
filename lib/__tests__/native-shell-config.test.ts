@@ -28,7 +28,19 @@ describe("the React Native shell's native config", () => {
     const capacitorAppId = CAPACITOR_CONFIG.match(/appId:\s*"([^"]+)"/)?.[1];
     expect(capacitorAppId).toBe("com.aquarunner247.pro");
     expect(configValue("package")).toBe(capacitorAppId);
-    expect(configValue("bundleIdentifier")).toBe(capacitorAppId);
+  });
+
+  it("inherits the bundle id the App Store listing uses, which is not the Android one", () => {
+    // com.aquarunner247.pro was unavailable on iOS (held by a free personal team), so the App
+    // Store listing is com.aquarunner247.pro.ios. Both shells must ship under it.
+    const xcodeBundleIds = [
+      ...readFileSync("ios/App/App.xcodeproj/project.pbxproj", "utf8").matchAll(
+        /PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g,
+      ),
+    ].map((m) => m[1]);
+    expect(xcodeBundleIds.length).toBeGreaterThan(0);
+    for (const id of xcodeBundleIds) expect(id).toBe("com.aquarunner247.pro.ios");
+    expect(configValue("bundleIdentifier")).toBe("com.aquarunner247.pro.ios");
   });
 
   it("keeps its versionCode clear of the Capacitor shell's", () => {

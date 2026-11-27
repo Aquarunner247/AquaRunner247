@@ -123,7 +123,13 @@ const config: ExpoConfig = {
   },
 
   ios: {
-    bundleIdentifier: "com.aquarunner247.pro",
+    /**
+     * NOT the Android id. com.aquarunner247.pro was claimed on 2026-11-27 by the free personal
+     * team of the same Apple ID (GW2QBR9HL2), so the App Store listing was registered under
+     * `.pro.ios` instead. It must match PRODUCT_BUNDLE_IDENTIFIER in the Capacitor Xcode project
+     * so this build updates that listing rather than starting a new one.
+     */
+    bundleIdentifier: "com.aquarunner247.pro.ios",
     buildNumber: "100",
     supportsTablet: false,
     infoPlist: {

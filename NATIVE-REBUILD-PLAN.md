@@ -42,7 +42,9 @@ against the same backend, not translating an existing one.
   exemption explicitly does not cover — the app's main purpose. The November conclusion there was
   link-out, not full IAP. Nothing about that has changed.
 - **Inherit `com.aquarunner247.pro`.** Play has seen it (submitted 2026-10-31), so it is
-  permanent; a new id means a new listing and losing reviews, ratings and installs. If the portal
+  permanent; a new id means a new listing and losing reviews, ratings and installs. **iOS is the
+  exception:** the App Store listing is `com.aquarunner247.pro.ios`, because `.pro` was held by
+  a free personal team on 2026-11-27, and the rebuild inherits that one on iOS. If the portal
   ever does get its own app it takes `com.aquarunner247.portal`, matching the
   `com.aquarunner247.compliance` slot already reserved in `capacitor.config.ts`.
 - **Technician-only was considered and rejected.** `app/dashboard/routes/page.tsx:74` populates
