@@ -24,7 +24,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
  */
 const config: CapacitorConfig = {
   appId: "com.aquarunner247.pro",
-  appName: "AquaRunner 24/7 Pro",
+  appName: "AquaRunner 247",
   webDir: "capacitor-shell",
   /**
    * Appended to the WebView's User-Agent so the server can tell the native app from a browser.

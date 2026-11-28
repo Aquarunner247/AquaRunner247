@@ -1,4 +1,4 @@
-# Google Play submission — AquaRunner 24/7 Pro
+# Google Play submission — AquaRunner 247
 
 Everything the Play Console asks for, with the answers already decided and the reasoning behind
 the ones that are easy to get wrong. Paste-ready sections are blockquoted.
@@ -180,7 +180,7 @@ got missed in the first place.
 
 ## Store listing
 
-**App name** (30 max): `AquaRunner 24/7 Pro`
+**App name** (30 max): `AquaRunner 247`
 
 **Short description** (80 max):
 
@@ -188,7 +188,7 @@ got missed in the first place.
 
 **Full description:**
 
-> AquaRunner 24/7 Pro is the field and office app for pool service companies running residential
+> AquaRunner 247 is the field and office app for pool service companies running residential
 > and commercial routes.
 >
 > Technicians see the day's stops in driving order, log chemistry readings and chemical doses at

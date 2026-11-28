@@ -36,7 +36,7 @@
 export const BACKGROUND_LOCATION_DISCLOSURE = {
   title: "AquaRunner needs your location in the background",
   body: [
-    "AquaRunner 24/7 Pro collects location data to log when you arrive at each stop on your route, and when you leave a stop you haven't finished — even when the app is closed or not in use.",
+    "AquaRunner 247 collects location data to log when you arrive at each stop on your route, and when you leave a stop you haven't finished — even when the app is closed or not in use.",
     "Only the position that records an arrival is sent to your company. Leaving is worked out on this phone and sent as a time, with no position attached. The positions in between are checked here and discarded.",
     "This runs while you have unfinished stops, and for a short while after you finish the last one so that leaving it can be logged too. It stops on its own — within half an hour of your last stop at the latest.",
   ],

@@ -71,11 +71,11 @@ export function resolveEmailBranding(branding: EmailBrandingInput | null): Resol
 
   if (!branding) {
     return {
-      orgName: "AquaRunner 24/7 Pro",
+      orgName: "AquaRunner 247",
       primaryColor,
       headerColor,
       logoBlock: "",
-      footerAttribution: "This is an automated summary from AquaRunner 24/7 Pro.",
+      footerAttribution: "This is an automated summary from AquaRunner 247.",
     };
   }
 
