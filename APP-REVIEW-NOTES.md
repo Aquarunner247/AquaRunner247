@@ -21,16 +21,20 @@ Update the credentials block before every submission, and re-run
 `npm run db:seed-app-review-org -- --apply` against production so the demo data has a current
 week in it.
 
-**Also accept the agreements on the demo organization before submitting.** The seeder leaves
-`termsAcceptedAt` null on purpose -- it does not invent a consent -- so an admin whose stored
-version is not the current `TERMS_VERSION` (`lib/terms-acceptance.ts`) is held at
-`/accept-terms` by the gate in `app/dashboard/layout.tsx` before the dashboard renders. The
-demo user is an ADMIN, so a reviewer can clear it, but a reviewer meeting an unexplained wall
-on step 1 is how a pass becomes a rejection for a reason unrelated to the app. Sign in as the
-demo account once after deploying and tap **"I agree and accept"**; it is AquaRunner247's own organization,
-so that is a real acceptance rather than one invented on someone's behalf. This recurs on every
-`TERMS_VERSION` bump, not just the first one, which is why it is on the checklist below rather
-than being a one-time fix.
+**Also check the agreements on the demo organization before submitting.** The gate in
+`app/dashboard/layout.tsx` and `app/cpo/(app)/layout.tsx` is on the ORGANIZATION, not on the
+user: `needsTermsAcceptance()` in `lib/terms-acceptance.ts` compares the organization's
+`termsAcceptedVersion` against `TERMS_VERSION` and holds everyone in that organization at
+`/accept-terms` until the two match. A reviewer meeting an unexplained wall on step 1 is how a
+pass becomes a rejection for a reason unrelated to the app.
+
+The seeder never writes `termsAcceptedAt` or `termsAcceptedVersion` -- it does not invent a
+consent -- so a demo organization built from scratch starts null and WILL be held. Once an
+admin has accepted, re-running the seeder does not undo it: the organization upsert does not
+mention those fields, so an existing acceptance survives a reseed untouched. `demo-appreview-org`
+accepted on 2026-11-10, which is the current `TERMS_VERSION`, so it is clear as things stand.
+The wall returns only when `TERMS_VERSION` is bumped or the organization is rebuilt. Verify it
+rather than assuming in either direction -- the checklist below says how.
 
 ---
 
@@ -137,8 +141,14 @@ than being a one-time fix.
       which also stops the location watcher and the background-location disclosure)
 - [ ] Sign in as the demo account on a device and walk the six steps above — if any of them has
       drifted, the notes are worse than useless
-- [ ] While signed in as the demo admin, clear the `/accept-terms` screen if it appears, so the
-      reviewer lands on the dashboard. It reappears after every `TERMS_VERSION` bump
+- [ ] Confirm the demo ORGANIZATION's terms acceptance is current, rather than assuming it
+      either way. It is clear while `termsAcceptedVersion` equals `TERMS_VERSION`
+      (`lib/terms-acceptance.ts`). Re-seeding does NOT reset it; a `TERMS_VERSION` bump or a
+      rebuilt organization does. Check it without signing in:
+      `select "termsAcceptedAt", "termsAcceptedVersion" from "Organization" where id = 'demo-appreview-org';`
+      If it does not match, sign in as the demo ADMIN and tap **"I agree and accept"** -- it is
+      AquaRunner247's own organization, so that is a real acceptance rather than one invented on
+      somebody else's behalf
 - [ ] Confirm `PrivacyInfo.xcprivacy` is in Build Phases → Copy Bundle Resources
 - [ ] Bundle identifiers differ by store, deliberately: **`com.aquarunner247.pro.ios`** on the
       App Store, `com.aquarunner247.pro` on Play. On 2026-11-27 `com.aquarunner247.pro` turned
