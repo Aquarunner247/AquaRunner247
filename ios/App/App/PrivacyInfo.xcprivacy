@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  Privacy manifest for the AquaRunner 24/7 Pro iOS app.
+  Privacy manifest for the AquaRunner 247 iOS app.
 
   Required by Apple since spring 2024; an app submitted without one is rejected. It has to
   agree with two other things, and the three are easy to let drift apart:
@@ -14,9 +14,15 @@
   is its own kind of inaccuracy.
 
   NOT declared, deliberately:
-    - Photo library. app/components/camera-capture.tsx:182 uses CameraSource.Camera only, so
-      the library is never read. Info.plist has no NSPhotoLibraryUsageDescription for the same
-      reason.
+    - Photo library. lib/client/native-host.ts uses CameraSource.Camera with saveToGallery
+      false, so the library is never read or written. Info.plist DOES carry
+      NSPhotoLibraryUsageDescription, added 2026-11-28: Apple rejected the delivery of 1.0 (1)
+      with ITMS-90683 because @capacitor/camera links the Photos framework, and that check fires
+      on linked symbols rather than on what the app calls. The purpose string says plainly that
+      the library is never read, so the two do not contradict each other -- a declared purpose
+      string is not a declaration that data is collected, which is why no photo-library row
+      appears below. The Photos or Videos row that IS below is the proof-of-service photos the
+      camera takes, which is a different thing.
     - Audio. Inbound phone calls are recorded by Twilio server-side; the app never opens the
       microphone.
     - Payment / financial info. Stripe runs on the web and is not configured in production at
