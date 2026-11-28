@@ -136,9 +136,24 @@ rather than assuming in either direction -- the checklist below says how.
 
 - [ ] Paste the demo password into App Store Connect directly — it is deliberately not in
       this repo, so it has to come from the password manager at submission time
-- [ ] Re-run the demo seeder against production so "today" has stops on it
-      (the schedule is anchored to the seeding day and is empty by the next morning,
-      which also stops the location watcher and the background-location disclosure)
+- [ ] Re-run the demo seeder against production so the history is current and today reads like a
+      real working week. The properties marked `semiweekly-including-today` have their route days
+      resolved relative to the day you seed (`resolveWeekdays`), so a stale seed drifts them.
+      It is NOT what keeps the day from being empty: Desert Oasis Managed Properties sits on all
+      SEVEN weekdays precisely so no day ever is. An empty day makes `isDayFullyDone()` an
+      `.every()` over no stops, so it reports the day finished, the location watcher never starts
+      and the background-location disclosure never appears -- the worst thing that can happen in
+      review, and it already cost a re-shoot of the Play permissions video on 2026-10-29. Never
+      drop the seven-day coverage on the grounds that the seeder gets re-run anyway
+- [ ] Run that seeder with an env file that points at PRODUCTION. `npm run db:seed-app-review-org`
+      cannot: it hardcodes `--env-file=.env`, and `.env` holds a localhost `DATABASE_URL`, so it
+      reports `Database: 127.0.0.1:5432/postgres` and would seed a laptop. Write a temporary
+      `.env.production` (`.gitignore` covers `.env*`) carrying `DATABASE_URL` (the session pooler
+      on :5432 -- not the IPv6-only `db.*` host, not the :6543 transaction pooler),
+      `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY`, and
+      `DEMO_ADMIN_PASSWORD`; run
+      `node --env-file=.env.production node_modules/.bin/tsx scripts/seed-app-review-org.ts --apply`,
+      then delete the file. It takes about five minutes and looks hung while it works
 - [ ] Sign in as the demo account on a device and walk the six steps above — if any of them has
       drifted, the notes are worse than useless
 - [ ] Confirm the demo ORGANIZATION's terms acceptance is current, rather than assuming it
