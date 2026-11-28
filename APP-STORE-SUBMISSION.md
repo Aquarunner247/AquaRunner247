@@ -24,44 +24,71 @@ spa,technician,chemistry,chlorine,service,maintenance,inspection,dosage,cleaner,
 Deliberately omits `pool`, `routes`, `logs` and `compliance`: Apple already indexes the name and
 subtitle, so repeating those words there would waste the budget.
 
-**Promotional text** (170 max — editable any time without a new build, unlike the description):
+**Promotional text** (170 max — this one is 166). Editable at any time without submitting a new
+version, which is why it carries the benefit line rather than anything evergreen:
 
-> Arrivals timestamp themselves while technicians log chemistry, photos and compliance sheets at
-> the poolside. Admins watch the day as it happens.
+> A QR code for each body of water, state compliance logs built in, and auto arrival timestamps
+> logged by geofence so you know when and how long your tech was at a stop
 
-**Description** (4000 max):
+Written by the operator, and kept over the drafted alternative because it ends on what an owner
+is buying -- time-at-stop -- rather than on the mechanism. The duration claim is accurate:
+geofenced departure is recorded as well as arrival, worked out on the device and stored as a time
+only, which is what `NSLocationAlwaysAndWhenInUseUsageDescription` already tells the user.
 
-> AquaRunner 247 is the field and office app for pool service companies running residential and
-> commercial routes.
+**Description** (4000 max — this one is 3817):
+
+> AquaRunner 247 is the field and office app for pool service companies running residential and commercial routes — backyard pools, apartment and HOA properties, splash pads and fountains, from one account.
 >
-> It is built for the field rather than adapted to it. Arrival at each stop is timestamped
-> automatically by GPS, including while the app is in the background on the drive over, so the
-> record is made without stopping to tap anything — and a technician out of geofence range can log
-> the arrival by hand. Proof-of-service photos are taken with the device camera and checked for
-> blur before they are accepted. Work continues when signal drops and syncs when it returns.
+> It is built for the field rather than adapted to it. Arrival at each stop is recorded by geofence with the phone in a pocket and the screen off, including while the app is in the background on the drive over, so the visit is logged without anyone having to remember to tap anything — and a technician outside the geofence can log the arrival by hand. Photos taken in the app are timestamped and geotagged, and a blur check flags a soft photo before the technician drives away. Pump rooms and gated properties lose signal constantly, so readings, doses and photos queue on the device and sync themselves when a connection returns.
 >
-> FOR TECHNICIANS
-> • The day's stops in driving order
-> • Water chemistry logging with dosage calculations
-> • Proof-of-service photos, with a blur check before they are accepted
-> • State-specific commercial compliance log sheets
-> • Automatic arrival and departure times, with a manual arrival button
+> IN THE FIELD
+> • The day's stops in driving order, reorderable in one tap using real driving times on real roads
+> • Geofenced arrival and departure times, with a manual arrival button
+> • Water chemistry readings logged against the specific body of water
+> • Proof-of-service photos, timestamped, geotagged and blur-checked
+> • Safety data sheets for every chemical used on a property, one tap away at the pool
+> • Works through dead zones and catches up when signal returns
 >
-> FOR ADMINS AND OFFICE STAFF
-> • Route building and technician assignment
-> • The day as it unfolds — overdue stops, open issues and out-of-range readings surface while
->   there is still time to act on them
+> CHEMISTRY AND DOSING
+> • Dose calculations from the products you actually carry, logged in the right units automatically, so what is recorded matches what was poured
+> • A pool already above its own ceiling is never told to add more — the reading is logged and the recommendation stops
+> • The reading, the calculated dose and the proof of service kept together instead of in three places
+>
+> COMPLIANCE AND RECORDS
+> • State-specific commercial compliance checklists built into the visit rather than bolted on afterwards
+> • Every pool, spa, splash pad and fountain has its own complete, searchable, downloadable record, with the time each reading was taken
+> • A QR code for every body of water opens the current chemical log and inspection history for an inspector or a property manager — printable and laminate-ready
+> • Inspections tracked per body of water, with the inspector's contact details, the last inspection date and the report itself
+> • Equipment makes, models and serial numbers filed into the right record, alongside pumps, filters, drain covers and service dates
+>
+> FOR THE OFFICE
+> • Build routes and assign stops; run a backyard route, a commercial route or a hybrid day
+> • Skipped, open and completed work visible without waiting for a paper sheet to come back at five
+> • Overdue stops, open issues and out-of-range readings surface while there is still time to act on them
+> • A checklist that starts as a real technician checklist, and can be edited, reordered, or switched off for one customer without changing what everyone else sees
+> • Tasks with due dates and reminders, gathered into one morning email
+> • Per-technician and per-pool pay rates, totalling up as visits are logged
 > • Chemical cost reporting across properties
-> • Automatic service reports after every visit
-> • A customer self-service portal, and a QR-coded public record for each body of water
 >
-> AquaRunner 247 is for staff of a pool service company with an AquaRunner account. It is not a
-> consumer app, and it does not sell subscriptions inside the app.
+> FOR CUSTOMERS AND INSPECTORS
+> • A service report goes out after every visit — arrival and completion time, readings, chemicals dosed, checklist and photos — without the office rebuilding the story by hand
+> • A customer portal for readings, doses, photos and the full history for a property, without a phone call to the office
+> • A maintenance login for a customer's own CPO that only logs, and never overwrites your technician's readings
+> • Your logo, your colours and your welcome email, on the portal and on every email that reaches a customer
+>
+> AquaRunner 247 is for staff of a pool service company with an AquaRunner account. Accounts are created by that company's administrator rather than by signing up in the app. It is not a consumer app, and it does not sell subscriptions inside the app.
 
 The last paragraph is load-bearing twice over: it answers Guideline 3.1.1 (no purchase flow in
 the app at all) and it sets the expectation that a reviewer needs the supplied demo credentials
 rather than being able to sign up. The second paragraph exists for Guideline 4.2 — the native
-capability has to be stated before a reviewer decides this is a repackaged website.
+capability (background geofenced arrival, the camera, offline queueing) has to be stated before a
+reviewer decides this is a repackaged website, which is why it sits above the feature lists
+rather than inside them.
+
+Every bullet is drawn from `app/features/page.tsx`, so the listing cannot promise something the
+marketing site does not. Two things were deliberately left out: the AI phone agent, because it is
+an office/telephony feature a reviewer cannot exercise in the app and unverifiable metadata is a
+2.3.1 risk, and anything about pricing or plans, which would undercut the no-purchase claim.
 
 ---
 
@@ -71,8 +98,11 @@ capability has to be stated before a reviewer decides this is a repackaged websi
 | --- | --- | --- |
 | Privacy Policy URL | `https://aquarunner247.com/privacy` | Required. Route is `app/privacy/page.tsx` |
 | Support URL | `https://aquarunner247.com` | **Gap:** there is no `/support`, `/contact` or `/help` route. The landing page carries a `mailto:hello@aquarunner247.com`, which is defensible, but a dedicated support page is the safer answer |
-| Marketing URL | `https://aquarunner247.com` | Optional |
+| Marketing URL | `https://aquarunner247.com/features` | Optional. Shows a reviewer the product is real, which helps the 4.2 case |
 | Account deletion | `https://aquarunner247.com/account-deletion` | Guideline 5.1.1(v). The route exists |
+
+App Store Connect rejects a bare path or a scheme-less host in these fields -- `/features` and
+`aquarunner247.com/features` are both refused. Paste the absolute `https://` URL.
 
 Other live legal routes, if a form asks: `/terms`, `/eula`, `/dpa`, `/licenses`, `/subprocessors`,
 `/consumer-terms`.
