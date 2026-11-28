@@ -32,7 +32,7 @@ export function Brand({ tone = "light" }: { tone?: "light" | "dark" }) {
   );
 }
 
-type NavPage = "home" | "pricing" | "features" | "property-managers" | "legal";
+type NavPage = "home" | "pricing" | "features" | "property-managers" | "legal" | "support";
 
 const NAV_LINKS: { href: string; label: string; page: NavPage }[] = [
   { href: "/features", label: "Features", page: "features" },
@@ -101,6 +101,11 @@ export function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/support" className="text-brand-mutedOnDark transition-colors hover:text-white">
+                  Support
+                </Link>
+              </li>
               <li>
                 <a href="mailto:hello@aquarunner247.com" className="text-brand-mutedOnDark transition-colors hover:text-white">
                   Contact

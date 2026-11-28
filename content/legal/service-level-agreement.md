@@ -35,7 +35,7 @@ Scheduled maintenance and the exclusions in Section 5 are not counted as Eligibl
 
 2.4 **“Eligible Downtime”** means Downtime that is not excluded under Section 5 and is verified by AquaRunner’s monitoring systems or other reasonable evidence.
 
-2.5 **“Business Hours”** means **[DAYS AND HOURS, PACIFIC TIME]**, excluding U.S. federal holidays, unless a different schedule is specified in Customer’s order form.
+2.5 **“Business Hours”** means **Monday through Friday, 7:00 a.m. to 5:00 p.m. Pacific Time**, excluding U.S. federal holidays, unless a different schedule is specified in Customer’s order form.
 
 2.6 **“Support Response Time”** means the target time for AquaRunner to acknowledge a support request and begin initial triage. It is not a commitment to resolve the issue within that time.
 
@@ -93,12 +93,12 @@ Where a third-party provider issue materially affects the Service, AquaRunner wi
 
 | Severity | Description | Initial response target |
 |---|---|---:|
-| **P1 — Critical** | The production Service is unavailable to Customer or a critical core function is materially unavailable, with no reasonable workaround. | **[1] hour** during **[P1 support coverage hours]** |
-| **P2 — High** | A major Service function is materially impaired, but the Service remains usable or a workaround exists. | **[4] Business Hours** |
-| **P3 — Normal** | A minor function is impaired, or Customer has a non-urgent technical issue. | **[1] Business Day** |
-| **P4 — Low** | General question, documentation request, or feature request. | **[3] Business Days** |
+| **P1 — Critical** | The production Service is unavailable to Customer or a critical core function is materially unavailable, with no reasonable workaround. | **2 Business Hours** during **Business Hours** |
+| **P2 — High** | A major Service function is materially impaired, but the Service remains usable or a workaround exists. | **4 Business Hours** |
+| **P3 — Normal** | A minor function is impaired, or Customer has a non-urgent technical issue. | **1 Business Day** |
+| **P4 — Low** | General question, documentation request, or feature request. | **3 Business Days** |
 
-6.3 **Support hours.** Standard support is available **[DAYS AND BUSINESS HOURS, PACIFIC TIME]**. P1 support coverage is available **[P1 COVERAGE HOURS, INCLUDING WHETHER COVERAGE IS 24/7]**. Requests received outside the applicable support hours will be treated as received at the start of the next applicable support period, except where the stated P1 coverage applies.
+6.3 **Support hours.** Standard support is available during Business Hours. P1 support coverage is available during Business Hours and is not 24/7. Requests received outside the applicable support hours will be treated as received at the start of the next applicable support period, except where the stated P1 coverage applies.
 
 6.4 **Customer information.** Customer should include the affected account, relevant users or properties, the time the issue began, steps to reproduce it, and screenshots or other useful diagnostic information, while avoiding unnecessary sensitive personal information.
 
