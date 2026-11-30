@@ -17,9 +17,10 @@ before a reviewer has to ask:
 3. **Guideline 3.1.1 (in-app purchase).** There is no purchase flow in the app at all right now,
    which is the simplest possible answer — but only if it is said plainly.
 
-Update the credentials block before every submission, and re-run
-`npm run db:seed-app-review-org -- --apply` against production so the demo data has a current
-week in it.
+Put the demo credentials in App Store Connect's **Sign-In Information** fields rather than in the
+notes -- they have their own fields, and keeping them out is part of how the notes fit the size
+limit. Re-seed production before every submission so the demo data has a current week in it; the
+checklist below says how, and it is not `npm run db:seed-app-review-org`, which seeds locally.
 
 **Also check the agreements on the demo organization before submitting.** The gate in
 `app/dashboard/layout.tsx` and `app/cpo/(app)/layout.tsx` is on the ORGANIZATION, not on the
@@ -38,99 +39,94 @@ rather than assuming in either direction -- the checklist below says how.
 
 ---
 
-## Paste-ready notes
+## Apple asked for more information, 2026-11-28
 
-> **What this app is**
->
-> AquaRunner 24/7 Pro is a field-service tool for commercial pool maintenance companies. Their
-> technicians use it on phones at pool sites to record water chemistry, chemical dosing,
-> safety-checklist items and photographic proof of service, and to produce the logs that state
-> health departments require for public pools. It is sold to businesses; the people using it are
-> employees of those businesses.
->
-> **Demo account**
->
-> Username: appreview@aquarunner247.com
-> Password: kept out of this repo on purpose. It is in the password manager under "AquaRunner demo review account" — paste it straight into the store console.
->
-> This is a dedicated demo organization with sample properties and two weeks of sample service
-> history. It contains no real customer data.
->
-> **Please note: the app's core feature cannot trigger at your location, but there is a manual
-> path**
->
-> Arrival at a stop is normally detected automatically by geofence when a technician drives to a
-> customer's pool in Las Vegas. That cannot happen during review, so every screen also offers a
-> manual control. To see the full workflow:
->
-> 1. Sign in with the account above. If a screen headed **"Please review our agreements"**
->    appears, tap **"I agree and accept"** — it is shown once to an account administrator who
->    has not yet accepted the current Terms of Service, and it is the only thing between the
->    login and the dashboard.
-> 2. Open **Schedule** from the bottom navigation. The demo route has five stops scheduled today.
-> 3. Tap any stop to open it.
-> 4. Tap **"I've arrived"**. This is the manual equivalent of the geofence trigger and works
->    anywhere in the world.
-> 5. Enter water chemistry readings, tick checklist items, and tap the camera control to take a
->    proof-of-service photo. The camera is used directly — the app never reads the photo library.
-> 6. Complete the stop. A service summary is generated for the property's contact.
->
-> **Native capabilities (re: Guideline 4.2)**
->
-> The app is not a wrapped website. It uses iOS capabilities that a browser cannot provide, and
-> they are central to the product rather than decorative:
->
-> - **Background location** drives automatic arrival and departure logging. A technician visits
->   around nine pools in a working day, sometimes more than twenty, driving between them with the
->   phone locked or showing Maps; the app detects arrival at each geofenced site and timestamps
->   it without the technician touching the phone, and detects leaving a site that was not
->   finished so the office is alerted. This is why the app requests "Always" location,
->   and the persistent iOS location indicator is expected behaviour.
-> - **Camera** captures proof-of-service photos at the poolside, including a blur check so a
->   technician is told to retake an unusable photo before leaving the site.
-> - **Push notification permission** is requested on Android to support the foreground service
->   that background location requires.
-> - **Offline queueing** holds readings and photos taken in pump rooms with no signal and
->   synchronises them when connectivity returns.
->
-> **In-app purchase (re: Guideline 3.1.1)**
->
-> There is no purchase of any kind available in this app. Accounts are provisioned directly by us
-> for business customers; self-service signup is disabled and no payment processing is configured
-> in the production environment. A reviewer cannot reach a purchase screen because none exists.
->
-> Subscriptions are sold business-to-business outside the app, under Guideline 3.1.3(c)
-> (Enterprise Services) — the app is sold directly to organizations for use by their employees,
-> not to individual consumers.
->
-> **Account deletion (re: Guideline 5.1.1(v))**
->
-> Account deletion is available inside the app:
->
-> - An administrator deletes the whole organization account at **Settings → Billing**, at the
->   bottom of the page, confirming by typing the business name.
-> - An individual portal user deletes their own login at **Your account** in the portal
->   navigation.
->
-> Both delete immediately. Health-department compliance logs are retained afterwards because the
-> record belongs to the body of water rather than to the service company, and this is disclosed
-> in the deletion dialog and in our Privacy Policy.
->
-> **Privacy**
->
-> Privacy Policy: https://aquarunner247.com/privacy
-> Terms: https://aquarunner247.com/terms
-> End User License Agreement: https://aquarunner247.com/eula
->
-> Location data is used only to timestamp arrival at and departure from a scheduled work site.
-> The app reads location continuously while a technician has an unfinished route open, but only
-> the single position fix that records an arrival is transmitted to our servers and stored. A
-> departure is derived on the device and transmitted as a timestamp with no position attached,
-> so the service visit shows how long it took. The intervening positions are evaluated on the
-> device and discarded. We do not build a continuous location
-> trail, and we do not use location for advertising.
+The first submission came back as **Guideline 2.1, Information Needed** rather than a rejection
+of the app. Nothing in the binary was faulted. Apple asked for six things in the Notes field plus
+a screen recording, and listed 2.1 (bugs), 2.1 (demo account), 2.3.3 (screenshots), 3.1.1 (IAP)
+and **3.2 (other business models)** under "Prevent Common Issues".
 
----
+Two things follow from that, and both are now handled below:
+
+- **3.2 is the one to take seriously.** It says an app "intended to be used by specific
+  businesses, organizations or employees" belongs in custom distribution, not the App Store. The
+  old wording here -- "It is sold to businesses; the people using it are employees of those
+  businesses" -- reads exactly like that. The distinction that answers it is that AquaRunner is
+  off-the-shelf: any licensed US pool-service business can buy it and onboard its own staff, so
+  its users are employees of our *customers*, which is true of every field-service app on the
+  Store. The notes now say so.
+- **The Notes field holds 4000 BYTES**, not characters, and the block that used to live here was
+  4947. It would have been cut off mid-sentence. Apple's own guidance is to attach the overflow as
+  a file and reference it from the notes, so the long answers now live in a PDF.
+
+## What to paste where
+
+| Where in App Store Connect | What goes in it |
+| --- | --- |
+| App Review Information → **Notes** | The block below, verbatim. Currently 3987 of 4000 bytes |
+| App Review Information → **Attachment** | `App-Review-Information.pdf`, plus the screen recording |
+| App Review Information → **Sign-In Information** | `appreview@aquarunner247.com` and the password the seeder last wrote. The other four logins are named in the notes, and all five share that one password |
+| App Information → **License Agreement** | The custom EULA from `https://aquarunner247.com/eula`. Left blank, Apple's standard EULA applies and the Apple-required terms in §10 are lost |
+| Everything else | `APP-STORE-SUBMISSION.md`, which records every field as actually entered |
+
+### The Notes field, verbatim
+
+Paste exactly this. If you edit it, re-measure before pasting -- `wc -c` is the honest check, and
+because the limit is in bytes a curly quote or an accent costs more than one:
+
+```text
+The attached PDF answers all six items below in full and gives our 4.2, 3.1.1 and 3.2 position.
+
+ACCOUNTS. All roles share the password in Sign-In Information. Administrator appreview@aquarunner247.com (start here); office appreview-office@aquarunner247.com; technician appreview-tech@aquarunner247.com (also -tech2@, -tech3@). The demo organization holds sample properties, a staffed route and service history, and no real customer data.
+
+1. RECORDING: attached, captured on a physical iPhone on current iOS. It begins at launch and covers the technician workflow plus the deletion screen. No registration flow exists: accounts are provisioned by us and self-serve signup is disabled in production. Deletion is shown to its confirmation dialog but not completed; confirming would delete the demo organization you review with. No user-generated content is shared, published or discoverable between customers, so nothing needs reporting or blocking.
+
+2. PURPOSE: a field-service and compliance tool for US commercial pool-maintenance companies, used by their technicians, office staff and owners. Not a consumer app. These companies must log water chemistry and safety inspections for every body of water and produce those logs for health inspectors. The app captures readings and photo proof poolside, timestamps arrival and departure by GPS, and produces an inspector-ready record per body of water.
+
+3. SETUP AND ACCESS: none needed; sign in and begin. IMPORTANT - the headline feature cannot trigger at your location. Arrival is normally detected by GPS geofence as a technician drives to a pool in Las Vegas, which cannot happen during review, so every screen also offers a manual control:
+a) Open Schedule in the bottom navigation; the route has stops today.
+b) Tap any stop.
+c) Tap "I've arrived" - the manual equivalent of the geofence trigger. Works anywhere.
+d) Enter readings, tick checklist items, tap the camera control for a proof-of-service photo.
+e) Complete the stop; a service summary is generated for the property contact.
+
+The photo library permission exists only because Apple's camera component links the Photos framework; the app opens the camera and never browses, imports from or saves to the library.
+
+Account deletion (5.1.1(v)): an admin deletes the organization at Settings > Billing by typing the business name; a portal user deletes their login at "Your account". Both immediate.
+
+4. EXTERNAL SERVICES, full list at https://aquarunner247.com/subprocessors: Supabase (US) authentication, database and file storage; Vercel (US) hosting and cookieless analytics; Stripe (US) billing, on our website only; Resend (US) email; Sentry (US) error monitoring; OpenAI via Vercel AI Gateway (US), the only AI present, used solely to extract structured data from an uploaded inspection report and a call transcript; Twilio (US) and Google Dialogflow (US) for the optional after-hours phone agent; Nominatim (Europe) geocoding; Project OSRM (Europe) route calculation; OpenStreetMap tiles; Esri ArcGIS imagery.
+
+5. REGIONS: features are identical in every region; nothing is gated or altered by country or locale; English only. Reference content varies by US state because the law does: chemistry ranges and inspection requirements come from each state's published health code, so a Nevada property, as in this demo, is held to Nevada's numbers. Sold only in the US because the encoded rules are US state health codes, though not geo-restricted.
+
+6. REGULATION AND THIRD-PARTY MATERIAL: we are not a regulated provider and need no authorization. This is record-keeping software: we do not inspect pools, certify operators, issue permits or make regulatory determinations. The requirements the app encodes come from each state's publicly published health code - public law, not licensed material. We claim no accreditation or affiliation with any health department or industry body, and redistribute no protected material. AquaRunner247 LLC is the developer and operator.
+```
+
+### The attachment
+
+`App-Review-Information.pdf` is built by `scripts/build-app-review-pdf.py`, which is the source of
+truth for the long-form answers -- edit the script and rebuild, rather than editing the PDF or
+restating it here. It needs `reportlab`, which is not a project dependency:
+
+```bash
+python3 -m venv /tmp/arpdf && /tmp/arpdf/bin/pip install reportlab
+/tmp/arpdf/bin/python scripts/build-app-review-pdf.py
+```
+
+It holds what does not fit in 4000 bytes: the full Guideline 4.2 native-capability argument, the
+3.1.1 and 3.2 position, both account-deletion paths, the complete subprocessor list, and the
+regional and regulatory answers.
+
+### The screen recording
+
+Apple wants it captured on a **physical device**, beginning at app launch, and covering
+registration, login, deletion, any user-generated content and any paid content. In this app:
+
+- There is no registration flow and no paid content, which the notes say explicitly.
+- **Do not confirm the account deletion.** Open Settings → Billing, show the
+  confirm-by-typing-the-business-name dialog, and cancel. Confirming it deletes the demo
+  organization mid-review. The notes tell Apple that is what the recording shows and why.
+- Build 1.0 (2) is already uploaded, so TestFlight internal testing is the way onto a real device
+  without registering one.
 
 ## Checklist before hitting submit
 
