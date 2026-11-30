@@ -1,113 +1,156 @@
-# Handoff — 2026-11-01
+# Handoff — 2026-11-30
 
-A point-in-time snapshot for whoever picks this up next, in a cloud session or
-otherwise. Written because the context it captures is not derivable from the
-code: what is in flight, what was already tried, and which things look like bugs
-but are not.
+A point-in-time snapshot for whoever picks this up next, on any machine. Claude
+Code keeps its own memory per machine, and that memory does not sync, so this
+file is the shared record. It holds what can't be worked out from the code: what's
+in flight, what was already tried, and which things look like bugs but aren't.
 
-Delete or rewrite this file when the Play review resolves — a stale handoff is
-worse than none.
+**This repo is public.** Nothing goes in here that you wouldn't put on the website:
+no passwords, keys, connection strings or personal details.
 
-## The one thing in flight
+Rewrite this file when the state below changes. A stale handoff is worse than none.
 
-**The Android app was submitted to Google Play for review on 2026-11-01.** It is
-waiting on a decision. As of the last check there had been **no reviewer
-activity at all** on the demo account.
+## In flight
 
-How to check for reviewer activity (all read-only):
+### iOS: App Store, first submission
 
-```sql
--- a reviewer signing in
-select email, last_sign_in_at from auth.users where email ilike '%appreview%';
+- **Build 1.0 (2) is uploaded.** App Store Connect app ID `6840409113`, display
+  name **AquaRunner 247**, bundle `com.aquarunner247.pro.ios`.
+- **Build 1.0 (1) was refused at delivery** (2026-11-28) with `ITMS-90683`, a
+  missing `NSPhotoLibraryUsageDescription`. `@capacitor/camera` links the Photos
+  framework, and Apple checks linked symbols rather than what the code calls. The
+  app never touches the photo library (`takeNativePhoto` uses
+  `CameraSource.Camera` with `saveToGallery: false`). Fixed in d026503, and the
+  purpose string says that truthfully. "Validate App" had passed beforehand: this
+  check only runs at delivery, so a clean validation proves nothing about it.
+  A version/build pair is used up once uploaded, even if delivery fails, so the
+  next build must be 1.0 (3) or 1.1.
+- **Listing metadata, App Privacy answers, URLs and screenshots are done.** The
+  copy as actually entered is in `APP-STORE-SUBMISSION.md`. App Privacy declares
+  exactly the 11 types in `ios/App/App/PrivacyInfo.xcprivacy`, all linked, none
+  tracking, and nothing else.
+- **Still to confirm by the operator:** that App Store Connect → App Review
+  Information holds the demo login `appreview@aquarunner247.com` with the *same*
+  password the seeder last wrote. If they differ, the reviewer can't sign in. Also
+  confirm whether the build has been *submitted for review* or only uploaded;
+  that wasn't recorded.
 
--- a reviewer opening the schedule: visit generation creates rows with cuid ids,
--- so anything NOT prefixed demo-appreview- was created by the app, not by us
-select count(*), max("createdAt") from "ServiceVisit"
- where "organizationId" = 'demo-appreview-org' and id not like 'demo-appreview-%';
-```
+### Android: Google Play
 
-Supabase project `dsamkhorbythfcjygpxz`. There is only one project; it is
-production, and it holds the real customer (Lindley's Pool & Spa Service)
-alongside the demo org (Desert Oasis Pool Service).
+Submitted for review on 2026-11-01 (see `GOOGLE-PLAY-SUBMISSION.md`). The outcome
+isn't recorded here; check the Play Console. If the live listing still reads
+"AquaRunner 24/7 Pro", rename it to "AquaRunner 247": Google checks that the
+background-location disclosure names the app it's shown in.
 
-## Rules in force right now
+## iOS decisions that look wrong and are deliberate
 
-- **Ask before pushing anything that changes runtime behaviour.** The app is a
-  WebView over production, so every deploy reaches the reviewer. The operator's
-  standing instruction was to hold until review clears; two fixes went out
-  anyway with explicit per-change approval. Do not assume that generalises.
-- **Demo DATA is different from the submission.** Keeping the demo org working
-  is what makes the review succeed, needs no resubmission, and is fine to do.
-- **The bundle is built and uploaded at versionCode 4.** Any further bundle
-  needs 5. It must be built locally — `android/keystore.properties` is
-  gitignored, so a cloud build produces an unsigned bundle Play will reject.
-- Migrations: Prisma only, applied by the operator against the direct
-  production URL. Never via the Supabase MCP. See CLAUDE.md.
+- **iOS and Android use different IDs.** Android, and Capacitor's `appId`, are
+  `com.aquarunner247.pro`. iOS is `com.aquarunner247.pro.ios`, because `.pro` was
+  already registered to the free *personal* team (`GW2QBR9HL2`) of the same Apple
+  ID that runs the LLC team (`2NHB855D67`). Automatic signing most likely claimed
+  it while that team was selected. A free team has no portal to delete an App ID
+  from. A release was requested from Apple, but the listing couldn't wait. Both
+  IDs are now permanent on their stores. `native/app.config.ts` follows the iOS ID,
+  and `lib/__tests__/native-shell-config.test.ts` pins both.
+- **Release is signed manually, Debug automatically.** Automatic signing *always*
+  archives with a development identity and switches to distribution only at
+  "Distribute App". A team with no registered devices therefore can't archive
+  under automatic signing at all. Release uses an Apple Distribution certificate
+  plus an App Store Connect profile, which needs no devices.
+- **The signing lines in `project.pbxproj` are never committed:**
+  `DEVELOPMENT_TEAM`, `CODE_SIGN_STYLE = Manual`, `CODE_SIGN_IDENTITY` and
+  `PROVISIONING_PROFILE_SPECIFIER`. They're account- and machine-specific, the same
+  as `org.gradle.java.home` on Android. When a real change has to land in that
+  file, stage only that change: write HEAD's copy with the change applied, then
+  `git hash-object -w` + `git update-index --cacheinfo`.
+- **"App" in the Organizer, and in some system UI, is cosmetic.** It's
+  `CFBundleName`/`PRODUCT_NAME`, which is Capacitor's target name. The home screen
+  uses `CFBundleDisplayName`. Changing it needs a re-archive; nobody has asked for it.
+- **No Next.js build happens before archiving.** The app is a shell around
+  `server.url` (https://aquarunner247.com). Do run `npx cap sync ios` before every
+  archive: Xcode doesn't run it, and the generated `capacitor.config.json` is
+  what ships.
+- **iOS can only be built on the Mac.** It needs Xcode, the signing certificate in
+  the Mac's keychain, and the provisioning profile. On Linux, edit and commit, but
+  don't expect to archive.
+- **If `codesign` hangs or keeps asking for a password,** it's the per-key access
+  prompt for the private key. Run `security set-key-partition-list -S
+  apple-tool:,apple:,codesign: -s -k '<Mac login password>'
+  ~/Library/Keychains/login.keychain-db` on the Mac, typed by the operator. That's
+  the *Mac account* password, not the Apple ID one; mixing those two up is what
+  went wrong last time.
 
-## Production state that is NOT in the code
+## Names: two different strings
 
-The demo org was repaired in several ways that only exist as data:
+- **`AquaRunner 247`** (with a space) is the app's display name on both stores.
+  Settled 2026-11-28; don't change it unless asked. It appears in `Info.plist`,
+  Android `strings.xml`, `capacitor.config.ts` `appName`, the manifest, the
+  background-location disclosure and email branding.
+- **`AquaRunner247`** (no space) is the legal entity, "AquaRunner247 LLC". It
+  appears throughout `content/legal/` and the terms screen. **Never collapse the
+  two with a blanket find-and-replace.**
+- **`AquaRunner247App`** is *not* a name. It's the User-Agent token the server uses
+  to hide the consumer `/portal/subscribe` checkout inside the app (App Store
+  guideline 3.1.3(c)). It's defined in `lib/native-shell.ts`
+  (`NATIVE_SHELL_UA_TOKEN`, which `native/src/App.tsx` imports) and restated in
+  `capacitor.config.ts`; the two must match exactly, and tests pin it. Changing it would
+  quietly put a consumer purchase back into the app.
+- Some places still say "AquaRunner 24/7 Pro" on purpose: the legal docs, `lib/email.ts`,
+  older planning docs. Small open nit: the `aria-label` in
+  `app/components/landing/site-chrome.tsx` still says "AquaRunner 24/7 home".
+  Read `DESIGN-SYSTEM.md` before touching it.
 
-- **Seven routes**, `demo-appreview-route-d1`..`d7`, five venues each at
-  07:00-08:40. Before this the route existed only on Thursdays, so on any other
-  weekday the technician's schedule was empty — and an empty day is not a blank
-  screen: `isDayFullyDone()` is an `.every()` over no stops, so it reports the
-  day finished, the location watcher never starts, and the background-location
-  disclosure never appears. A reviewer on the wrong weekday would have seen none
-  of what the permissions declaration promises. This was the single biggest risk
-  to the review and it is fixed.
-- **A full month of daily compliance readings** on Desert Palms Main Pool for
-  October (31 days) and November as it accrues. The seeder reproduces this.
-- **Pump vacuum is negative** (-5..-8 inHg). `lib/reading-bounds.ts` bounds it
-  to -30..0; it was seeded positive and the form rejected it in red. Fixed in
-  both production and the seeder.
-- `minimumRequiredFlowGpm` 256 and `maximumFilterFlowGpm` 400 on the Main Pool.
+## The demo org (what reviewers on both stores sign in to)
 
-**The inspector log opens on the CURRENT month.** Each new month it is blank
-until that month has a reading, so if the review runs long, November needs
-topping up or the sheet looks thin beside October's 31 days.
+- Seeded against production on 2026-11-28 and verified: 13 visits that day,
+  10 of them still pending. Pending stops are what keep the location watcher
+  running, so the background-location disclosure is reachable. Five demo logins
+  (`appreview@`, `appreview-tech@`, `-tech2@`, `-tech3@`, `appreview-office@`);
+  the first one is the reviewer's.
+- **`npm run db:seed-app-review-org` seeds the *local* database**, because it
+  hardcodes `.env`. To seed production, follow the checklist in
+  `APP-REVIEW-NOTES.md` (a temporary `.env.production`, run via `node --env-file`,
+  then deleted). It takes about 5 minutes and looks hung; it isn't. Claude's
+  sandbox won't run it, because it loads production credentials. The operator runs it.
+- **The `/accept-terms` gate is per organization, not per user.** The demo org
+  has accepted the current `TERMS_VERSION`; the gate only comes back when that
+  version is bumped.
+- Days ahead look thin because visits are generated the first time a day is
+  viewed. That's by design; don't "fix" it.
+- Still true from the November Play work: seven routes `demo-appreview-route-d1`..`d7`
+  (so no weekday is empty), negative pump vacuum readings (-5..-8 inHg), and the
+  inspector log opening on the *current* month, which looks blank until that
+  month has a reading.
 
-## Things that look like bugs and are not
+## Rules in force
 
-Checked, and each cost real time to rule out:
+- **The app is a WebView over production**, so every Vercel deploy reaches any
+  reviewer instantly. Ask before pushing anything that changes runtime behaviour
+  while a review is open.
+- Migrations: Prisma only, applied by the operator. See `CLAUDE.md`.
+- Android release bundles must be built locally: `android/keystore.properties` is
+  gitignored. The next Play bundle needs a `versionCode` above the last one uploaded.
 
-- **"Not on a recurring route"** on the customer page was *accurate* when it was
-  seen — those venues genuinely had no stops. All five now carry seven.
-- **`claude/side-menu-update-6bau6i` and `claude/deleted-routes-visibility-eov5zh`**
-  are already ancestors of master. They need no rebase and no merge.
-  `claude/play-store-description-admin` is redundant; its content was rebased
-  into master as 76483ed.
-- **The two Play upload warnings** (no deobfuscation file, no native debug
-  symbols) do not apply: `minifyEnabled false`, and the three `.so` files come
-  pre-stripped from AndroidX via the camera plugin.
-- **`android.permission.DUMP`** in the manifest comes from the
-  background-geolocation plugin. Signature-level, never granted, harmless.
+## Open, nobody has asked for these yet
 
-## Open work, roughly ranked
-
-1. **Nothing blocking.** The submission is complete and waiting.
-2. If the review is **rejected**, the likely cause is the background-location
-   declaration. Google evaluates ONE feature at a time and rejects submissions
-   naming several; the declaration as submitted describes arrival and departure
-   together. A single-feature rewrite is in the conversation record, and the
-   store answers live in GOOGLE-PLAY-SUBMISSION.md.
-3. **iOS submission** has not started. APP-REVIEW-NOTES.md has the Apple side.
-   Dark and tinted app icons are already built.
-4. Longer-standing: attorney review of the legal docs; Lindley's never accepted
-   Terms (`termsAcceptedAt` null by design, do not backfill); Stripe price env
-   vars still use retired tier names and will break signup when
-   `SIGNUPS_ENABLED` is turned on; geocoding/routing send addresses to Europe.
+- The SLA's availability numbers and Service Credit tiers.
+- Whether the website brand follows the app to "AquaRunner 247".
+- Attorney review of the legal docs. Stripe price env vars still use retired tier
+  names and will break signup once `SIGNUPS_ENABLED` is on.
+- Files on the Mac that were never committed: a 1206×2622 screenshot set in
+  `store/app-store/iphone-6.3/` (the 6.9" set is committed), rejected screenshot
+  attempts at the repo root, and `ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/`.
 
 ## Where the written-down knowledge is
 
 | File | What it holds |
 |---|---|
-| `CLAUDE.md` | design system, migrations, secrets, destructive ops |
-| `GOOGLE-PLAY-SUBMISSION.md` | every Play console answer, paste-ready |
-| `APP-REVIEW-NOTES.md` | the Apple side |
-| `phone-agent-setup.md` | Twilio, including onboarding an org without giving them a new number |
-| `email-branding.md` | white-labelling, and what sending from an org's own domain would take |
-| `scripts/seed-app-review-org.ts` | the demo org, reproducible; dry run by default, `--apply` to write |
+| `CLAUDE.md` | design system, migrations, secrets, destructive operations |
+| `APP-STORE-SUBMISSION.md` | every App Store Connect field as entered |
+| `APP-REVIEW-NOTES.md` | Apple review notes, the pre-submit checklist, iOS build settings |
+| `GOOGLE-PLAY-SUBMISSION.md` | every Play Console answer |
+| `NATIVE-REBUILD-PLAN.md` | the React Native successor to the Capacitor shell |
+| `scripts/seed-app-review-org.ts` | the demo org; dry run by default |
 
-Commit messages in this repo carry their reasoning. `git log` is the record of
-why something is the way it is, and is usually faster than re-deriving it.
+Commit messages here carry their reasoning. `git log` is usually the fastest way
+to find out why something is the way it is.

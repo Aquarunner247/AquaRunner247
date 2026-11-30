@@ -1,5 +1,13 @@
 # Working conventions for this project
 
+## Read HANDOFF.md first
+
+`HANDOFF.md` is the current state of work in flight: store submissions, decisions that
+look wrong but are deliberate, and what's still open. Claude Code's memory doesn't sync
+between machines, so that file is the shared record. Read it at the start of a session,
+and update it when the state it describes changes. This repo is public: nothing secret
+or personal goes in it.
+
 ## Design — read DESIGN-SYSTEM.md before touching any UI
 
 `DESIGN-SYSTEM.md` at the repo root is the single source of truth for color and type.
