@@ -97,7 +97,7 @@ an office/telephony feature a reviewer cannot exercise in the app and unverifiab
 | Field | Value | Note |
 | --- | --- | --- |
 | Privacy Policy URL | `https://aquarunner247.com/privacy` | Required. Route is `app/privacy/page.tsx` |
-| Support URL | `https://aquarunner247.com` | **Gap:** there is no `/support`, `/contact` or `/help` route. The landing page carries a `mailto:hello@aquarunner247.com`, which is defensible, but a dedicated support page is the safer answer |
+| Support URL | `https://aquarunner247.com/support` | The gap is closed: `app/support/page.tsx` landed in bb9d6e5 with contact routes, what to include in a request, and links to account deletion and the legal documents |
 | Marketing URL | `https://aquarunner247.com/features` | Optional. Shows a reviewer the product is real, which helps the 4.2 case |
 | Account deletion | `https://aquarunner247.com/account-deletion` | Guideline 5.1.1(v). The route exists |
 
@@ -114,10 +114,11 @@ Other live legal routes, if a form asks: `/terms`, `/eula`, `/dpa`, `/licenses`,
 - **Primary category:** Business. **Secondary:** Productivity.
 - **Age rating:** 4+ — no objectionable content of any kind.
 - **Price:** Free. The app itself is free; the B2B subscription is sold outside it.
-- **Screenshots:** iPhone 6.9" (1320 × 2868) only. `TARGETED_DEVICE_FAMILY = 1`, so the app is
-  iPhone-only and Apple does not ask for iPad screenshots. None are in the repo — the ones
-  referenced in `scripts/seed-app-review-org.ts` were shot for Play and are the wrong dimensions.
-  Shoot them at the Desert Oasis demo venues, which are on the route all seven weekdays.
+- **Screenshots:** shot in the app and committed. `store/app-store/iphone-6.9/` (1320 × 2868) and
+  `store/app-store/iphone-6.3/` (1206 × 2622, the same five downscaled for the 6.1"/6.3" slot).
+  `TARGETED_DEVICE_FAMILY = 1`, so the app is iPhone-only and Apple does not ask for iPad
+  screenshots. In App Store Connect the Asset Library only lists files matching the slot you are
+  on, so a set uploaded at the other size looks missing when it is not.
 - **Export compliance:** asked after upload, answered in the record rather than in Xcode.
 - **Privacy answers:** must match `ios/App/App/PrivacyInfo.xcprivacy` — all linked, none used for
   tracking. Settled 2026-11-26; see the checklist in `APP-REVIEW-NOTES.md`.
