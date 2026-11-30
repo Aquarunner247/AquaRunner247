@@ -137,9 +137,12 @@ background-location disclosure names the app it's shown in.
 - Whether the website brand follows the app to "AquaRunner 247".
 - Attorney review of the legal docs. Stripe price env vars still use retired tier
   names and will break signup once `SIGNUPS_ENABLED` is on.
-- Files on the Mac that were never committed: a 1206×2622 screenshot set in
-  `store/app-store/iphone-6.3/` (the 6.9" set is committed), rejected screenshot
-  attempts at the repo root, and `ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/`.
+- Files on the Mac that were never committed: rejected screenshot attempts at the
+  repo root, and `ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/`.
+- Screenshots: `store/app-store/iphone-6.9/` (1320×2868) and `iphone-6.3/`
+  (1206×2622, the same five shots downscaled for the 6.1"/6.3" slot). In App
+  Store Connect, the Asset Library only shows files of the sizes the current slot
+  accepts, so a set uploaded at another size looks missing. It isn't.
 
 ## Where the written-down knowledge is
 
