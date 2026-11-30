@@ -137,8 +137,6 @@ background-location disclosure names the app it's shown in.
 - Whether the website brand follows the app to "AquaRunner 247".
 - Attorney review of the legal docs. Stripe price env vars still use retired tier
   names and will break signup once `SIGNUPS_ENABLED` is on.
-- Uncommitted on the Mac and undecided:
-  `ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`.
 - Screenshots: `store/app-store/iphone-6.9/` (1320×2868) and `iphone-6.3/`
   (1206×2622, the same five shots downscaled for the 6.1"/6.3" slot). In App
   Store Connect, the Asset Library only shows files of the sizes the current slot
