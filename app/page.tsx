@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { isNativeShellUserAgent } from "@/lib/native-shell";
 import { organizationJsonLd, softwareApplicationJsonLd, jsonLdScriptContent } from "@/lib/structured-data";
 import Image from "next/image";
 import Link from "next/link";
@@ -82,7 +85,28 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
+/**
+ * Inside the native app, "/" is the wrong first screen.
+ *
+ * The iOS and Android shells point at the site root (capacitor.config.ts, `server.url`), so
+ * launching the app used to land on this marketing page -- a waitlist form and a "Sign in"
+ * link. For an App Store reviewer that is the whole 4.2 case made in one screenshot: the
+ * first thing the app shows is a website selling the app. Apple asks for a screen recording
+ * that begins with launch, so this is the frame the argument is decided on.
+ *
+ * /login is the right destination rather than /dashboard because it already resolves both
+ * cases on its own -- an authenticated visitor is redirected on to resolvePostLoginPath(), so
+ * a technician reopening the app goes straight to their day and only a signed-out one sees the
+ * sign-in box.
+ *
+ * The web is untouched: this branch is reached only by a User-Agent carrying the shell's
+ * token, and isNativeShellUserAgent fails closed for anything else.
+ */
+export default async function Home() {
+  if (isNativeShellUserAgent((await headers()).get("user-agent"))) {
+    redirect("/login");
+  }
+
   return (
     <div className={`bg-brand-surface ${styles.tokens}`}>
       {/* Organization and SoftwareApplication only. No aggregateRating and no priced offers --

@@ -56,3 +56,22 @@ describe("the token and the native config agree", () => {
     expect(config).toContain(`appendUserAgent: "${NATIVE_SHELL_UA_TOKEN}"`);
   });
 });
+
+describe("the app's first screen is the app, not the marketing site", () => {
+  it("redirects the native shell off the landing page", () => {
+    /**
+     * capacitor.config.ts points `server.url` at the site ROOT, so whatever "/" renders is
+     * literally the first thing an App Store reviewer sees after tapping the icon. Left
+     * unguarded that is the marketing page -- a waitlist form and a "Sign in" link -- which is
+     * the Guideline 4.2 "repackaged website" case made for them in one frame, on the exact
+     * recording Apple asks to begin with launch.
+     *
+     * Checked at the source rather than by rendering, which is what the describe above already
+     * does for capacitor.config.ts: this is a server component whose whole behaviour is a
+     * redirect() before any markup exists, so there is nothing to render and assert on.
+     */
+    const page = fs.readFileSync(path.join(process.cwd(), "app/page.tsx"), "utf8");
+    expect(page).toContain("isNativeShellUserAgent");
+    expect(page).toMatch(/isNativeShellUserAgent\([\s\S]*?\)\s*\)\s*\{\s*redirect\("\/login"\)/);
+  });
+});
