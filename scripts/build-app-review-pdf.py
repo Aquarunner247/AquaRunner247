@@ -162,9 +162,9 @@ S.append(bullets([
     "&ldquo;Always&rdquo; location, and why the persistent iOS location indicator is expected.",
     "<b>Camera</b> captures proof-of-service photos at the poolside, including a blur check so a "
     "technician is told to retake an unusable photo before leaving the site. The app carries an "
-    "NSPhotoLibraryUsageDescription only because Apple's camera component links the Photos "
-    "framework; it opens the camera directly and never browses, imports from, or saves to the "
-    "photo library.",
+    "NSPhotoLibraryUsageDescription and an NSPhotoLibraryAddUsageDescription only because Apple's "
+    "camera component links the Photos framework and refuses to open without both; it opens the "
+    "camera directly and never browses, imports from, or saves to the photo library.",
     "<b>Offline queueing</b> holds readings and photos taken in pump rooms with no signal and "
     "synchronises them when connectivity returns.",
 ]))

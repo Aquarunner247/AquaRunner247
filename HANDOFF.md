@@ -14,8 +14,19 @@ Rewrite this file when the state below changes. A stale handoff is worse than no
 
 ### iOS: App Store, first submission
 
-- **Build 1.0 (2) is uploaded.** App Store Connect app ID `6840409113`, display
-  name **AquaRunner 247**, bundle `com.aquarunner247.pro.ios`.
+- **Build 1.0 (2) is uploaded, and its camera is broken.** App Store Connect app ID
+  `6840409113`, display name **AquaRunner 247**, bundle `com.aquarunner247.pro.ios`.
+  Found in TestFlight on 2026-12-01: tapping the camera fails and iOS never prompts, so
+  no Camera row ever appears for the app under Settings. The cause is NOT a missing
+  plugin registration -- `capacitor.config.json` on the build Mac is correct.
+  `@capacitor/camera`'s `checkUsageDescriptions()` requires every key in its
+  `CameraPropertyListKeys` enum (`NSCameraUsageDescription`,
+  `NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription`) and rejects
+  `getPhoto()` before touching the camera if any is missing. The third was absent.
+  Added, with `lib/__tests__/ios-usage-descriptions.test.ts` reading the enum out of the
+  plugin's own source so an upgrade that adds a fourth key fails a test instead of a
+  technician's phone. **Needs a rebuild as 1.0 (3); do not record the review video on
+  1.0 (2).**
 - **Build 1.0 (1) was refused at delivery** (2026-11-28) with `ITMS-90683`, a
   missing `NSPhotoLibraryUsageDescription`. `@capacitor/camera` links the Photos
   framework, and Apple checks linked symbols rather than what the code calls. The

@@ -32,6 +32,8 @@
 	<string>AquaRunner logs when you arrive at each stop and when you leave automatically, even while the app is in the background — for example while you're using Maps to drive there. Leaving is worked out on this device and recorded as a time only; no position is sent for it. Location is only used while you have an active route for the day.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>AquaRunner uses your location to automatically log when you arrive at each stop on your route and when you leave one you haven’t finished.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>AquaRunner never saves photos to your library — a proof-of-service photo goes only to your company's AquaRunner account. This permission appears because the camera component Apple requires includes photo library access; the app never adds to your photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>AquaRunner captures proof-of-service photos with your camera only. It does not browse or import from your photo library, and it does not save photos to it. This permission appears because the camera component Apple requires includes photo library access; the app never reads your photos.</string>
 	<key>UIApplicationSceneManifest</key>

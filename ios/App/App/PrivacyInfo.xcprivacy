@@ -15,18 +15,23 @@
 
   NOT declared, deliberately:
     - Photo library. lib/client/native-host.ts uses CameraSource.Camera with saveToGallery
-      false, so the library is never read or written. Info.plist DOES carry
-      NSPhotoLibraryUsageDescription, added 2026-11-28: Apple rejected the delivery of 1.0 (1)
-      with ITMS-90683 because @capacitor/camera links the Photos framework, and that check fires
-      on linked symbols rather than on what the app calls. The purpose string says plainly that
-      the library is never read, so the two do not contradict each other -- a declared purpose
+      false, so the library is never read or written. Info.plist DOES carry BOTH
+      NSPhotoLibraryUsageDescription and NSPhotoLibraryAddUsageDescription, for two separate
+      reasons. Apple rejected the delivery of 1.0 (1) with ITMS-90683 over the first, because
+      @capacitor/camera links the Photos framework and that check fires on linked symbols rather
+      than on what the app calls. The second is the plugin's own demand: checkUsageDescriptions()
+      requires every key in its CameraPropertyListKeys enum before it will open the camera, so
+      1.0 (2) shipped with a camera that rejected every call. lib/__tests__/ios-usage-descriptions
+      .test.ts reads that enum and pins it. Both purpose strings say plainly that the library is
+      neither read nor written, so they do not contradict this manifest — a declared purpose
       string is not a declaration that data is collected, which is why no photo-library row
       appears below. The Photos or Videos row that IS below is the proof-of-service photos the
       camera takes, which is a different thing.
     - Audio. Inbound phone calls are recorded by Twilio server-side; the app never opens the
       microphone.
-    - Payment / financial info. Stripe runs on the web and is not configured in production at
-      all as of this writing; the app has no purchase flow.
+    - Payment / financial info. Stripe runs on the web only. No purchase of any kind is
+      reachable inside the app, and the native shell's User-Agent token hides the consumer
+      /portal/subscribe checkout outright (lib/native-shell.ts).
     - Contacts, health, browsing or search history, advertising identifiers. None are touched.
 
   Required-reason APIs: the app target's own native code is two stock Capacitor templates

@@ -160,6 +160,17 @@ registration, login, deletion, any user-generated content and any paid content. 
       If it does not match, sign in as the demo ADMIN and tap **"I agree and accept"** -- it is
       AquaRunner247's own organization, so that is a real acceptance rather than one invented on
       somebody else's behalf
+- [ ] Run `npx cap sync ios` on the BUILD MACHINE and read the generated
+      `ios/App/App/capacitor.config.json` before archiving. Xcode does not run it, the file is
+      gitignored, and whatever is sitting on that Mac is what ships. Check all seven entries in
+      `packageClassList`, `appendUserAgent: "AquaRunner247App"`, `appName: "AquaRunner 247"` and
+      `server.url`. A missing plugin class is silent -- the JS call just rejects
+- [ ] `npx vitest run lib/__tests__/ios-usage-descriptions.test.ts`. @capacitor/camera checks
+      EVERY key in its `CameraPropertyListKeys` enum before it will open the camera, including
+      the two photo-library keys this app otherwise has no use for, and a missing one makes
+      `getPhoto()` reject with no iOS prompt and no row under Settings. That is what killed the
+      camera in 1.0 (2): `NSPhotoLibraryAddUsageDescription` was absent, and it read as a denied
+      permission rather than as a build defect
 - [ ] Confirm `PrivacyInfo.xcprivacy` is in Build Phases → Copy Bundle Resources
 - [ ] Bundle identifiers differ by store, deliberately: **`com.aquarunner247.pro.ios`** on the
       App Store, `com.aquarunner247.pro` on Play. On 2026-11-27 `com.aquarunner247.pro` turned
