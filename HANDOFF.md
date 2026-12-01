@@ -48,10 +48,16 @@ Rewrite this file when the state below changes. A stale handoff is worse than no
 
 ### Android: Google Play
 
-Submitted for review on 2026-11-01 (see `GOOGLE-PLAY-SUBMISSION.md`). The outcome
-isn't recorded here; check the Play Console. If the live listing still reads
-"AquaRunner 24/7 Pro", rename it to "AquaRunner 247": Google checks that the
-background-location disclosure names the app it's shown in.
+**Accepted.** Submitted for review on 2026-11-01, and the operator reported on
+2026-12-01 that Google has accepted it (see `GOOGLE-PLAY-SUBMISSION.md` for what
+was submitted). Still worth confirming in the Play Console, because nobody has
+written it down here: whether the listing is actually *live* on the store or only
+approved and awaiting a release rollout, and which track it landed on.
+
+One check that did not stop being relevant: if the live listing still reads
+"AquaRunner 24/7 Pro", rename it to "AquaRunner 247". Google checks that the
+background-location disclosure names the app it is shown in, and a rename after
+approval is a metadata update rather than a new review.
 
 ## iOS decisions that look wrong and are deliberate
 
