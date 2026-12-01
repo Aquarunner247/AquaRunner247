@@ -25,8 +25,10 @@ Rewrite this file when the state below changes. A stale handoff is worse than no
   `getPhoto()` before touching the camera if any is missing. The third was absent.
   Added, with `lib/__tests__/ios-usage-descriptions.test.ts` reading the enum out of the
   plugin's own source so an upgrade that adds a fourth key fails a test instead of a
-  technician's phone. **Needs a rebuild as 1.0 (3); do not record the review video on
-  1.0 (2).**
+  technician's phone. **1.0 (3) was built and uploaded on 2026-12-01 and cleared delivery**, so the
+  Info.plist fix is in a shipped binary. Still unverified on a device at the time
+  of writing: that tapping the camera now produces an iOS permission prompt. That
+  prompt is the proof, not a clean upload -- 1.0 (2) uploaded cleanly too.
 - **Build 1.0 (1) was refused at delivery** (2026-11-28) with `ITMS-90683`, a
   missing `NSPhotoLibraryUsageDescription`. `@capacitor/camera` links the Photos
   framework, and Apple checks linked symbols rather than what the code calls. The
@@ -54,10 +56,9 @@ was submitted). Still worth confirming in the Play Console, because nobody has
 written it down here: whether the listing is actually *live* on the store or only
 approved and awaiting a release rollout, and which track it landed on.
 
-One check that did not stop being relevant: if the live listing still reads
-"AquaRunner 24/7 Pro", rename it to "AquaRunner 247". Google checks that the
-background-location disclosure names the app it is shown in, and a rename after
-approval is a metadata update rather than a new review.
+The live listing reads **"AquaRunner 247"**, confirmed by the operator
+2026-12-01, so it matches the name in the background-location disclosure. That
+check is closed.
 
 ## iOS decisions that look wrong and are deliberate
 
