@@ -90,7 +90,7 @@ c) Tap "I've arrived" - the manual equivalent of the geofence trigger. Works any
 d) Enter readings, tick checklist items, tap the camera control for a proof-of-service photo.
 e) Complete the stop; a service summary is generated for the property contact.
 
-The photo library permission exists only because Apple's camera component links the Photos framework; the app opens the camera and never browses, imports from or saves to the library.
+The photo library permissions exist only because Apple's camera component links the Photos framework; the app opens the camera and never browses, imports from or saves to the library.
 
 Account deletion (5.1.1(v)): an admin deletes the organization at Settings > Billing by typing the business name; a portal user deletes their login at "Your account". Both immediate.
 
