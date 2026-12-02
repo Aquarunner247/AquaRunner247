@@ -182,7 +182,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       scope: isResidential ? "RESIDENTIAL" : "COMMERCIAL",
       customerExclusions: visit.property.customerId ? { none: { customerId: visit.property.customerId } } : undefined,
     },
-    select: { id: true },
+    select: { id: true, label: true },
   });
   if (requiredChecklistItems.length > 0) {
     const done = new Set(
@@ -195,7 +195,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     );
     const outstanding = requiredChecklistItems.filter((i) => !done.has(i.id));
     if (outstanding.length > 0) {
-      return NextResponse.json({ error: "MISSING_REQUIRED_CHECKLIST" }, { status: 400 });
+      // Name them. "Required checklist items are not ticked" sends a technician back up a list
+      // of a dozen rows to find the two he missed, in sunlight, with wet hands -- and the
+      // commercial list is long enough that the unticked ones are usually the safety items at
+      // the bottom, which is exactly where scrolling stops.
+      return NextResponse.json(
+        { error: "MISSING_REQUIRED_CHECKLIST", outstanding: outstanding.map((i) => i.label) },
+        { status: 400 },
+      );
     }
   }
 

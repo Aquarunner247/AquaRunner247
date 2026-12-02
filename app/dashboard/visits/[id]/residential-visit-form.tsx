@@ -218,6 +218,7 @@ export function ResidentialVisitForm({
   const timerRef = useRef<number | null>(null);
   const isFirstRender = useRef(true);
   const doseSectionRef = useRef<HTMLDivElement | null>(null);
+  const checklistSectionRef = useRef<HTMLDivElement | null>(null);
 
   const isCompleted = visitStatus === "COMPLETED";
 
@@ -585,7 +586,7 @@ function confirmRemoveDose(
         window.location.reload();
         return;
       }
-      const data = (await response.json()) as { error?: string };
+      const data = (await response.json()) as { error?: string; outstanding?: string[] };
       if (data.error === "MISSING_REQUIRED_PHOTO") {
         // A prompt, not a dead end -- see renderNoPhotoPrompt. Still says plainly that a photo on a
         // sibling body doesn't count, which is the mistake the combined capture screen used to invite.
@@ -610,7 +611,12 @@ function confirmRemoveDose(
       }
       if (data.error === "MISSING_REQUIRED_CHECKLIST") {
         setSaveState("error");
-        setSaveMsg("Required checklist items are not ticked");
+        setSaveMsg(
+          data.outstanding?.length
+            ? `Still to tick: ${data.outstanding.join(", ")}`
+            : "Required checklist items are not ticked",
+        );
+        checklistSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
       if (data.error === "MISSING_CHEMICALS_CONFIRMATION") {
@@ -914,7 +920,7 @@ function confirmRemoveDose(
       )}
 
       {checklistItems.length > 0 ? (
-        <div data-tour="visit-checklist" className="app-card">
+        <div data-tour="visit-checklist" className="app-card" ref={checklistSectionRef}>
           <h2 className="font-[family-name:var(--font-display)] text-sm font-bold uppercase tracking-wide text-brand-ink">
             Service Checklist
           </h2>
