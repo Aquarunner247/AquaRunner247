@@ -10,10 +10,12 @@ android {
         // Bumped for the bundle carrying the Capacitor 8.5.3 security fix (GHSA-rvm3-566m-v7fv:
         // remote content loadable at the app origin via the internal HTTP proxy). That fix is
         // native, so it reaches users only in a new signed bundle -- a web deploy cannot carry it.
-        // Play rejects a versionCode it has already seen, and 4 was uploaded on 2026-10-31.
+        // Play rejects a versionCode it has already seen: 4 was uploaded on 2026-10-31 and 5 sat
+        // as a draft that was never released. 6 replaces that draft, carrying the same fix plus
+        // the "AquaRunner 247" launcher name (d026503), which no earlier bundle had.
         // versionName stays "1.0": it is what a user sees, and the launch version is still 1.0
         // however many bundles it took to get there.
-        versionCode 5
+        versionCode 6
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
