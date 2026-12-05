@@ -114,6 +114,10 @@ export function CameraCapture({ onCapture, disabled, subject }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // A ref, not only state: two taps 200ms apart both run before React re-renders, so a disabled
+  // button alone let one photo upload twice (seen in production on Android, 2026-12-04).
+  const confirmingRef = useRef(false);
+  const [confirming, setConfirming] = useState(false);
 
   function stopStream() {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -255,14 +259,22 @@ export function CameraCapture({ onCapture, disabled, subject }: Props) {
 
   async function confirmPhoto() {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
-    if (!blob) return;
-    const file = new File([blob], `photo-${Date.now()}.jpg`, { type: "image/jpeg" });
-    stopStream();
-    setOpen(false);
-    setPreview(null);
-    await onCapture(file);
+    if (!canvas || confirmingRef.current) return;
+    confirmingRef.current = true;
+    setConfirming(true);
+    try {
+      // toBlob on a full-resolution frame takes long enough for a second tap to land.
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+      if (!blob) return;
+      const file = new File([blob], `photo-${Date.now()}.jpg`, { type: "image/jpeg" });
+      stopStream();
+      setOpen(false);
+      setPreview(null);
+      await onCapture(file);
+    } finally {
+      confirmingRef.current = false;
+      setConfirming(false);
+    }
   }
 
   // Release the camera if the component unmounts mid-capture (e.g. navigating away).
@@ -350,10 +362,10 @@ export function CameraCapture({ onCapture, disabled, subject }: Props) {
               <div className="flex items-center justify-center gap-4 px-4 py-6">
                 {preview ? (
                   <>
-                    <button type="button" onClick={retake} className="app-btn-secondary-sm">
+                    <button type="button" onClick={retake} disabled={confirming} className="app-btn-secondary-sm">
                       Retake
                     </button>
-                    <button type="button" onClick={() => void confirmPhoto()} className="app-btn-primary-sm">
+                    <button type="button" onClick={() => void confirmPhoto()} disabled={confirming} className="app-btn-primary-sm">
                       {preview.isLikelyBlurry ? "Use anyway" : "Use photo"}
                     </button>
                   </>
